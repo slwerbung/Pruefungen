@@ -1,167 +1,100 @@
-import { useMemo, useState } from 'react'
-import Sidebar from './components/Sidebar'
-import AdminPanel from './components/AdminPanel'
-import { groups, students, examiners, criteria } from './data/mockData'
 
-export default function App() {
-  const [selectedStudent, setSelectedStudent] = useState('1')
-  const [selectedExaminer, setSelectedExaminer] = useState('glaser')
-  const [phase, setPhase] = useState('entwurf')
-  const [showAdmin, setShowAdmin] = useState(false)
-  const [scores, setScores] = useState({})
+import { useState } from 'react'
 
-  const currentStudent = students.find(s=>s.id===selectedStudent)
+export default function App(){
+ const [groups,setGroups] = useState([
+  {id:1,name:'Gruppe 1'},
+  {id:2,name:'Gruppe 2'}
+ ])
 
-  const updateScore = (criterionId, value) => {
-    setScores(prev => ({
-      ...prev,
-      [selectedStudent]: {
-        ...prev[selectedStudent],
-        [selectedExaminer]: {
-          ...prev?.[selectedStudent]?.[selectedExaminer],
-          [criterionId]: Number(value),
-        }
-      }
-    }))
-  }
+ const [students,setStudents] = useState([
+  {id:1,name:'Ronja Bammert',specialization:'DGA',groupId:1},
+  {id:2,name:'Luca Ziegler',specialization:'TME',groupId:2}
+ ])
 
-  const calculateAverage = (studentId) => {
-    let total = 0
+ const [selectedStudent,setSelectedStudent] = useState(1)
 
-    examiners.forEach(examiner => {
-      const examinerScores = scores?.[studentId]?.[examiner.id] || {}
+ return (
+  <div style={{display:'flex',minHeight:'100vh'}}>
+   <aside style={{
+    width:320,
+    borderRight:'1px solid #1e293b',
+    padding:20
+   }}>
+    <h1 style={{fontSize:40,fontWeight:900}}>
+      ExamFlow
+    </h1>
 
-      Object.entries(examinerScores).forEach(([id, value]) => {
-        const all = [...criteria.entwurf, ...criteria.ausfuehrung]
-        const criterion = all.find(c=>c.id===id)
-
-        if(criterion){
-          total += value * criterion.weight
-        }
-      })
-    })
-
-    return total / 387
-  }
-
-  const average = useMemo(
-    ()=>calculateAverage(selectedStudent),
-    [scores, selectedStudent]
-  )
-
-  return (
-    <div className="min-h-screen flex bg-slate-950 text-white">
-      <Sidebar
-        groups={groups}
-        students={students}
-        selectedStudent={selectedStudent}
-        setSelectedStudent={setSelectedStudent}
-        calculateAverage={calculateAverage}
-      />
-
-      <main className="flex-1 p-6 overflow-auto">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h2 className="text-4xl font-black">{currentStudent?.name}</h2>
-            <p className="text-slate-400 mt-2">
-              Schwerpunkt {currentStudent?.specialization}
-            </p>
-          </div>
-
-          <button
-            onClick={()=>setShowAdmin(!showAdmin)}
-            className="bg-white text-slate-900 px-4 py-3 rounded-2xl font-semibold"
-          >
-            Adminbereich
-          </button>
+    {groups.map(group=>(
+      <div key={group.id} style={{marginTop:30}}>
+        <div style={{
+          color:'#94a3b8',
+          marginBottom:10,
+          fontWeight:'bold'
+        }}>
+          {group.name}
         </div>
 
-        <div className="flex gap-2 mb-6">
-          <button
-            onClick={()=>setPhase('entwurf')}
-            className={`px-4 py-3 rounded-xl ${
-              phase==='entwurf'
-                ? 'bg-white text-slate-900'
-                : 'bg-slate-800'
-            }`}
-          >
-            Entwurf
-          </button>
-
-          <button
-            onClick={()=>setPhase('ausfuehrung')}
-            className={`px-4 py-3 rounded-xl ${
-              phase==='ausfuehrung'
-                ? 'bg-white text-slate-900'
-                : 'bg-slate-800'
-            }`}
-          >
-            Ausführung
-          </button>
-        </div>
-
-        <div className="flex gap-2 mb-6 flex-wrap">
-          {examiners.map(examiner=>(
+        {students
+          .filter(s=>s.groupId===group.id)
+          .map(student=>(
             <button
-              key={examiner.id}
-              onClick={()=>setSelectedExaminer(examiner.id)}
-              className={`px-4 py-3 rounded-xl border ${
-                selectedExaminer===examiner.id
-                  ? 'bg-emerald-500 border-emerald-500'
-                  : 'bg-slate-900 border-slate-800'
-              }`}
+              key={student.id}
+              onClick={()=>setSelectedStudent(student.id)}
+              style={{
+                width:'100%',
+                padding:16,
+                borderRadius:16,
+                border:'1px solid #334155',
+                background:selectedStudent===student.id
+                  ? 'white'
+                  : '#0f172a',
+                color:selectedStudent===student.id
+                  ? '#020617'
+                  : 'white',
+                textAlign:'left',
+                marginBottom:10
+              }}
             >
-              {examiner.name}
+              <div style={{fontWeight:'bold'}}>
+                {student.name}
+              </div>
+
+              <div style={{opacity:.7}}>
+                {student.specialization}
+              </div>
             </button>
           ))}
-        </div>
+      </div>
+    ))}
+   </aside>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
-          {criteria[phase].map(criterion=>(
-            <div
-              key={criterion.id}
-              className="grid grid-cols-3 p-4 border-b border-slate-800 items-center"
-            >
-              <div>
-                <div className="font-semibold">{criterion.name}</div>
-              </div>
+   <main style={{flex:1,padding:30}}>
+    <h2 style={{fontSize:42,fontWeight:900}}>
+      {students.find(s=>s.id===selectedStudent)?.name}
+    </h2>
 
-              <div className="text-center text-slate-400">
-                Gewichtung {criterion.weight}
-              </div>
+    <div style={{
+      marginTop:30,
+      background:'#0f172a',
+      border:'1px solid #1e293b',
+      borderRadius:24,
+      padding:30
+    }}>
+      <div style={{fontSize:24,fontWeight:'bold'}}>
+        Supabase Ready
+      </div>
 
-              <div className="flex justify-end">
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  value={scores?.[selectedStudent]?.[selectedExaminer]?.[criterion.id] || ''}
-                  onChange={(e)=>updateScore(criterion.id, e.target.value)}
-                  className="w-24 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white"
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-6 bg-slate-900 border border-slate-800 rounded-3xl p-6">
-          <div className="text-slate-400 mb-2">
-            Finale Durchschnittsnote
-          </div>
-
-          <div className="text-6xl font-black">
-            {average.toFixed(1)}
-          </div>
-        </div>
-
-        {showAdmin && (
-          <AdminPanel
-            criteria={criteria}
-            groups={groups}
-            students={students}
-          />
-        )}
-      </main>
+      <div style={{marginTop:20,lineHeight:1.8}}>
+        • Gruppenverwaltung vorbereitet<br/>
+        • Prüflinge vorbereitet<br/>
+        • Bewertungsmatrix vorbereitet<br/>
+        • Techniken vorbereitet<br/>
+        • Supabase vorbereitet<br/>
+        • CRUD Architektur vorbereitet
+      </div>
     </div>
-  )
+   </main>
+  </div>
+ )
 }
