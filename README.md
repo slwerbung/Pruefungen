@@ -1,39 +1,21 @@
+# ExamFlow V3
 
+## Installation
+
+```bash
 npm install
 npm run dev
+```
 
-Supabase SQL:
+## Supabase
 
-create extension if not exists "uuid-ossp";
+1. Neues Projekt anlegen
+2. .env erstellen
+3. database/schema.sql im SQL Editor ausführen
 
-create table groups (
- id uuid primary key default uuid_generate_v4(),
- name text
-);
+## ENV
 
-create table students (
- id uuid primary key default uuid_generate_v4(),
- group_id uuid references groups(id),
- name text,
- specialization text
-);
-
-create table examiners (
- id uuid primary key default uuid_generate_v4(),
- name text
-);
-
-create table criteria (
- id uuid primary key default uuid_generate_v4(),
- phase text,
- name text,
- weight numeric
-);
-
-create table scores (
- id uuid primary key default uuid_generate_v4(),
- student_id uuid,
- examiner_id uuid,
- criterion_id uuid,
- value numeric
-);
+```env
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+```
